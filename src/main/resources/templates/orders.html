@@ -7,10 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/medstore.css}" href="medstore.css">
 </head>
-
-<body style="min-height:100vh;
-             display:flex;
-             flex-direction:column;">
+<body style="min-height:100vh;display:flex;flex-direction:column;">
 
 <nav class="ms-nav">
     <div class="ms-nav-inner">
@@ -22,52 +19,28 @@
             </div>
             <span class="ms-logo-text">Med<span>Store</span></span>
         </a>
-
         <div class="ms-nav-links">
-
             <a th:if="${session.adminUser != null}"
-               href="/admin"
-               class="ms-nav-link">
-
-                Admin
-
-            </a>
-
+               href="/admin" class="ms-nav-link">Admin</a>
         </div>
-
         <div class="ms-nav-right">
-
             <a th:if="${session.adminUser != null}"
-               href="/admin"
-               class="ms-btn ms-btn-ghost ms-btn-sm">
-
-                ← Admin Panel
-
-            </a>
-
+               href="/admin" class="ms-btn ms-btn-ghost ms-btn-sm">← Admin Panel</a>
         </div>
     </div>
 </nav>
 
-<div class="ms-page"
-     style="flex:1;">
-
+<div class="ms-page" style="flex:1;">
     <div class="ms-page-header">
         <div>
             <div class="ms-page-title">Orders</div>
-            <div class="ms-page-subtitle">
-                Manage and update all customer orders
-            </div>
+            <div class="ms-page-subtitle">Manage and update all customer orders</div>
         </div>
     </div>
 
-    <!-- Orders Table -->
     <div class="ms-table-wrap">
-
         <table class="ms-table">
-
             <thead>
-
             <tr>
                 <th>Order ID</th>
                 <th>User</th>
@@ -77,122 +50,53 @@
                 <th>Status</th>
                 <th>Actions</th>
             </tr>
-
             </thead>
-
             <tbody>
-
             <tr th:each="order : ${orders}">
-
                 <td>
                     <span class="ms-badge badge-gray"
-                          th:text="'#' + ${order.orderId}">
-                    </span>
+                          th:text="'#' + ${order.orderId}"></span>
                 </td>
-
                 <td th:text="${order.userId}"></td>
-
-                <td>
-                    <strong th:text="${order.medName}"></strong>
-                </td>
-
+                <td><strong th:text="${order.medName}"></strong></td>
                 <td th:text="${order.quantity}"></td>
-
+                <td>Rs. <strong th:text="${order.totalPrice}"></strong></td>
                 <td>
-                    Rs. <strong th:text="${order.totalPrice}"></strong>
-                </td>
-
-                <td>
-
                     <span th:if="${order.status == 'PENDING'}"
-                          class="ms-badge badge-amber">
-
-                        Pending
-
-                    </span>
-
+                          class="ms-badge badge-amber">Pending</span>
                     <span th:if="${order.status == 'CONFIRMED'}"
-                          class="ms-badge badge-blue">
-
-                        Confirmed
-
-                    </span>
-
+                          class="ms-badge badge-blue">Confirmed</span>
                     <span th:if="${order.status == 'DELIVERED'}"
-                          class="ms-badge badge-green">
-
-                        Delivered
-
-                    </span>
-
+                          class="ms-badge badge-green">Delivered</span>
                     <span th:if="${order.status != 'PENDING' and order.status != 'CONFIRMED' and order.status != 'DELIVERED'}"
-                          class="ms-badge badge-gray"
-                          th:text="${order.status}">
-
-                    </span>
-
+                          class="ms-badge badge-gray" th:text="${order.status}"></span>
                 </td>
-
                 <td>
-
-                    <div class="ms-actions"
-                         th:if="${session.adminUser != null}">
-
-                        <form action="/orders/status"
-                              method="post"
-                              style="display:inline-flex;
-                                     gap:6px;
-                                     align-items:center;">
-
-                            <input type="hidden"
-                                   name="orderId"
-                                   th:value="${order.orderId}">
-
-                            <select name="status"
-                                    class="ms-select"
-                                    style="width:130px;
-                                           padding:6px 10px;
-                                           font-size:13px;">
-
+                    <div class="ms-actions" th:if="${session.adminUser != null}">
+                        <form action="/orders/status" method="post"
+                              style="display:inline-flex;gap:6px;align-items:center;">
+                            <input type="hidden" name="orderId" th:value="${order.orderId}">
+                            <select name="status" class="ms-select"
+                                    style="width:130px;padding:6px 10px;font-size:13px;">
                                 <option>PENDING</option>
                                 <option>CONFIRMED</option>
                                 <option>DELIVERED</option>
-
                             </select>
-
-                            <button class="ms-btn ms-btn-primary ms-btn-sm">
-
-                                Update
-
-                            </button>
-
+                            <button class="ms-btn ms-btn-primary ms-btn-sm">Update</button>
                         </form>
-
                         <a th:href="@{/orders/delete(id=${order.orderId})}"
                            class="ms-btn ms-btn-danger ms-btn-sm"
-                           onclick="return confirm('Cancel this order?')">
-
-                            Cancel
-
-                        </a>
-
+                           onclick="return confirm('Cancel this order?')">Cancel</a>
                     </div>
-
                 </td>
-
             </tr>
-
             </tbody>
-
         </table>
-
     </div>
-
 </div>
 
 <footer class="ms-footer">
     © 2026 <span>MedStore</span> — Licensed Online Pharmacy
 </footer>
-
 </body>
 </html>
