@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Greenhouse Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121a30;
+      --muted: #94a3b8;
+      --text: #e2e8f0;
+      --accent: #22d3ee;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --ring: #334155;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -10%, #11193b 0%, var(--bg) 60%);
+      color: var(--text);
+    }
+    .wrap { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+    h1 { margin: 0; font-size: 28px; letter-spacing: 0.4px; }
+    .row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; margin-top: 16px; }
+    .card {
+      grid-column: span 12;
+      background: linear-gradient(180deg, #0e152a, var(--card));
+      border: 1px solid #1f2a44;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(8,12,24,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    @media (min-width: 900px) {
+      .span-3 { grid-column: span 3; }
+      .span-4 { grid-column: span 4; }
+      .span-5 { grid-column: span 5; }
+      .span-6 { grid-column: span 6; }
+    }
+    .muted { color: var(--muted); font-size: 12px; letter-spacing: 0.3px; }
+    .stat { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 10px 0; border-bottom: 1px dashed #263149; }
+    .stat:last-child { border-bottom: none; }
+    .stat .label { color: var(--muted); }
+    .stat .value { font-weight: 700; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 10px; border: 1px solid var(--ring); border-radius: 999px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--bad); box-shadow: 0 0 0 2px rgba(239,68,68,0.15); }
+    .status-dot.ok { background: var(--good); box-shadow: 0 0 0 2px rgba(34,197,94,0.15); }
+    .status-dot.warn { background: var(--warn); box-shadow: 0 0 0 2px rgba(245,158,11,0.15); }
+
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 10px; width: 100%;
+      background: #0f172a; color: var(--text);
+      border: 1px solid #263149; border-radius: 12px; padding: 12px 14px;
+      cursor: pointer; font-weight: 600; letter-spacing: 0.2px;
+      transition: transform 0.04s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover { background: #111b35; border-color: #2c3b62; }
+    .btn:active { transform: translateY(1px); }
+    .btn.on { border-color: rgba(34,197,94,0.5); box-shadow: inset 0 0 0 1px rgba(34,197,94,0.35); }
+    .btn.off { border-color: rgba(239,68,68,0.5); box-shadow: inset 0 0 0 1px rgba(239,68,68,0.35); }
+
+    .seg { display: inline-flex; border: 1px solid #2a395f; border-radius: 10px; overflow: hidden; }
+    .seg button { background: transparent; color: var(--text); border: none; padding: 8px 12px; cursor: pointer; font-weight: 600; letter-spacing: 0.2px; }
+    .seg button.active { background: #1a2442; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: block; }
+    input[type="number"] {
+      width: 100%; padding: 10px 12px; border-radius: 10px; background: #0f172a; color: var(--text);
+      border: 1px solid #273453; outline: none;
+    }
+    input[type="number"]:focus { border-color: #3d4f7d; box-shadow: 0 0 0 3px rgba(34,211,238,0.12); }
+    .savebar { display: flex; gap: 10px; align-items: center; }
+    .savebtn { background: var(--accent); color: #041019; border: 0; padding: 10px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .small { font-size: 11px; color: var(--muted); }
+
+    .footer { margin-top: 16px; text-align: center; color: var(--muted); font-size: 12px; }
+    code { background: #0c1429; border: 1px solid #213055; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>🌿 Greenhouse Dashboard</h1>
+      <div class="pill" id="conn-pill"><span class="status-dot" id="conn-dot"></span><span id="conn-text">Disconnected</span></div>
+    </header>
+
+    <div class="row">
+      <section class="card span-5">
+        <div class="muted">Live Readings</div>
+        <div class="stat"><div class="label">Temperature</div><div class="value" id="tempC">– °C</div></div>
+        <div class="stat"><div class="label">Humidity</div><div class="value" id="hum">– %</div></div>
+        <div class="stat"><div class="label">Soil 1</div><div class="value" id="soil1">– %</div></div>
+        <div class="stat"><div class="label">Soil 2</div><div class="value" id="soil2">– %</div></div>
+        <div class="stat"><div class="label">Fan</div><div class="value" id="fanState">–</div></div>
+        <div class="stat"><div class="label">Pump</div><div class="value" id="pumpState">–</div></div>
+        <div class="small">Last update: <span id="lastUpdate">never</span></div>
+      </section>
+
+      <section class="card span-7">
+        <div class="muted" style="margin-bottom:10px;">Controls</div>
+        <div class="grid-2">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong>Fan</strong>
+              <div class="seg" role="group" aria-label="Fan mode">
+                <button id="fan-auto" data-mode="auto" class="active">Auto</button>
+                <button id="fan-on" data-mode="on">On</button>
+                <button id="fan-off" data-mode="off">Off</button>
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn" id="btn-fan-toggle">Toggle Fan</button>
+              <button class="btn" id="btn-fan-refresh">Refresh</button>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong>Pump</strong>
+              <div class="seg" role="group" aria-label="Pump mode">
+                <button id="pump-auto" data-mode="auto" class="active">Auto</button>
+                <button id="pump-on" data-mode="on">On</button>
+                <button id="pump-off" data-mode="off">Off</button>
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn" id="btn-pump-toggle">Toggle Pump</button>
+              <button class="btn" id="btn-pump-refresh">Refresh</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row">
+      <section class="card span-6">
+        <div class="muted" style="margin-bottom:10px;">Automation Thresholds</div>
+        <div class="grid-2">
+          <div>
+            <label for="humOn">Humidity ON ≥ (%)</label>
+            <input type="number" id="humOn" min="0" max="100" step="1" />
+          </div>
+          <div>
+            <label for="humOff">Humidity OFF ≤ (%)</label>
+            <input type="number" id="humOff" min="0" max="100" step="1" />
+          </div>
+          <div>
+            <label for="soilDry">Soil Dry ≤ (%)</label>
+            <input type="number" id="soilDry" min="0" max="100" step="1" />
+          </div>
+          <div>
+            <label for="tempOn">Temp ON ≥ (°C) <span class="small">(optional)</span></label>
+            <input type="number" id="tempOn" min="0" max="70" step="0.5" />
+          </div>
+        </div>
+        <div class="savebar" style="margin-top:12px;">
+          <button class="savebtn" id="saveThresholds">Save thresholds</button>
+          <span class="small" id="saveMsg"></span>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <div class="muted" style="margin-bottom:10px;">Setup</div>
+        <div style="display:grid; gap:10px;">
+          <div>
+            <label for="ip">ESP32 Base URL</label>
+            <input id="ip" type="text" placeholder="http://192.168.1.123" />
+            <div class="small">The ESP32 must expose <code>/api/status</code> (GET) and <code>/api/control</code> (POST JSON). Enable CORS in firmware.</div>
+          </div>
+          <div class="savebar">
+            <button class="savebtn" id="saveIp">Connect</button>
+            <span class="small">Polling every 5s when connected.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">Built for Anupa · If Blynk failed, we go old‑school web 😎</div>
+  </div>
+
+  <script>
+    // === CONFIG ===
+    let ESP32_BASE_URL = localStorage.getItem('esp32url') || '';
+    const POLL_MS = 5000;
+    let pollTimer = null;
+
+    // === DOM ===
+    const $ = (sel) => document.querySelector(sel);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+    const connDot = $('#conn-dot');
+    const connText = $('#conn-text');
+
+    function setConn(status) {
+      connDot.classList.remove('ok','warn');
+      if (status === 'ok') { connDot.classList.add('ok'); connText.textContent = 'Connected'; }
+      else if (status === 'warn') { connDot.classList.add('warn'); connText.textContent = 'Connecting…'; }
+      else { connText.textContent = 'Disconnected'; }
+    }
+
+    function fmt(n, unit='') { return (n ?? '–') + (n!=null ? ' ' + unit : ''); }
+
+    async function fetchStatus() {
+      if (!ESP32_BASE_URL) return;
+      setConn('warn');
+      try {
+        const r = await fetch(ESP32_BASE_URL.replace(/\/$/, '') + '/api/status', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP '+r.status);
+        const j = await r.json();
+        updateUI(j);
+        setConn('ok');
+        $('#lastUpdate').textContent = new Date().toLocaleTimeString();
+      } catch (e) {
+        setConn('bad');
+        console.error(e);
+      }
+    }
+
+    function updateUI(j) {
+      set('tempC', fmt(j.tempC, '°C'));
+      set('hum', fmt(j.humidity, '%'));
+      set('soil1', fmt(j.soil1, '%'));
+      set('soil2', fmt(j.soil2, '%'));
+
+      const fanOn = !!j.fan; const pumpOn = !!(j.pump || j.pump1 || j.pump2);
+      set('fanState', fanOn ? 'ON' : 'OFF');
+      set('pumpState', pumpOn ? 'ON' : 'OFF');
+
+      const fm = j.mode?.fan || 'auto';
+      const pm = j.mode?.pump || 'auto';
+      setSeg('fan', fm);
+      setSeg('pump', pm);
+
+      // thresholds
+      if (j.thresholds) {
+        if (j.thresholds.hum_on != null) $('#humOn').value = j.thresholds.hum_on;
+        if (j.thresholds.hum_off != null) $('#humOff').value = j.thresholds.hum_off;
+        if (j.thresholds.soil_dry != null) $('#soilDry').value = j.thresholds.soil_dry;
+        if (j.thresholds.temp_on != null) $('#tempOn').value = j.thresholds.temp_on;
+      }
+
+      btnVisual('#btn-fan-toggle', fanOn);
+      btnVisual('#btn-pump-toggle', pumpOn);
+    }
+
+    function btnVisual(sel, isOn) {
+      const b = document.querySelector(sel);
+      b.classList.toggle('on', isOn);
+      b.classList.toggle('off', !isOn);
+    }
+
+    function setSeg(name, mode) {
+      ['auto','on','off'].forEach(m => {
+        const el = document.getElementById(`${name}-${m}`);
+        if (el) el.classList.toggle('active', m === mode);
+      });
+    }
+
+    async function postControl(payload) {
+      if (!ESP32_BASE_URL) return alert('Set ESP32 Base URL first.');
+      try {
+        const r = await fetch(ESP32_BASE_URL.replace(/\/$/, '') + '/api/control', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error('HTTP '+r.status);
+        const j = await r.json().catch(() => ({}));
+        $('#saveMsg').textContent = 'Saved ✔';
+        setTimeout(() => $('#saveMsg').textContent = '', 1500);
+        await fetchStatus();
+        return j;
+      } catch (e) {
+        console.error(e);
+        alert('Failed to send command: '+e.message);
+      }
+    }
+
+    // === Events ===
+    document.getElementById('saveIp').addEventListener('click', () => {
+      const val = document.getElementById('ip').value.trim();
+      if (!val) return;
+      ESP32_BASE_URL = val;
+      localStorage.setItem('esp32url', ESP32_BASE_URL);
+      startPolling();
+      fetchStatus();
+    });
+
+    document.getElementById('btn-fan-toggle').addEventListener('click', async () => {
+      // toggle immediate, firmware decides if auto allows
+      await postControl({ action: 'toggle', target: 'fan' });
+    });
+    document.getElementById('btn-fan-refresh').addEventListener('click', fetchStatus);
+
+    document.getElementById('btn-pump-toggle').addEventListener('click', async () => {
+      await postControl({ action: 'toggle', target: 'pump' });
+    });
+    document.getElementById('btn-pump-refresh').addEventListener('click', fetchStatus);
+
+    ['fan','pump'].forEach(name => {
+      ['auto','on','off'].forEach(mode => {
+        document.getElementById(`${name}-${mode}`).addEventListener('click', async () => {
+          setSeg(name, mode);
+          await postControl({ [`${name}Mode`]: mode });
+        });
+      });
+    });
+
+    document.getElementById('saveThresholds').addEventListener('click', async () => {
+      const hum_on = num('#humOn');
+      const hum_off = num('#humOff');
+      const soil_dry = num('#soilDry');
+      const temp_on = num('#tempOn');
+      await postControl({ thresholds: { hum_on, hum_off, soil_dry, temp_on } });
+    });
+
+    function num(sel){
+      const v = document.querySelector(sel).value;
+      if (v === '' || v == null) return null;
+      const n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function startPolling(){
+      if (pollTimer) clearInterval(pollTimer);
+      if (!ESP32_BASE_URL) return;
+      pollTimer = setInterval(fetchStatus, POLL_MS);
+    }
+
+    // init
+    document.getElementById('ip').value = ESP32_BASE_URL;
+    if (ESP32_BASE_URL) { startPolling(); fetchStatus(); }
+  </script>
+</body>
+</html>
