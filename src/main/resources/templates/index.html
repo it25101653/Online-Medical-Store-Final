@@ -21,10 +21,19 @@
             <a href="/medicines" class="ms-nav-link">Medicines</a>
             <a href="/reviews"   class="ms-nav-link">Reviews</a>
             <a href="/cart?userId=USR001" class="ms-nav-link">Cart</a>
+            <a th:if="${session.loggedInUser != null}"
+               href="/dashboard" class="ms-nav-link">My Profile</a>
         </div>
         <div class="ms-nav-right">
-            <a href="/login"    class="ms-btn ms-btn-outline ms-btn-sm">Login</a>
-            <a href="/register" class="ms-btn ms-btn-primary ms-btn-sm">Register</a>
+            <th:block th:if="${session.loggedInUser != null}">
+                <span style="font-size:13px;color:var(--slate-mid);margin-right:8px;"
+                      th:text="'Hello, ' + ${session.loggedInUser.name}"></span>
+                <a href="/logout" class="ms-btn ms-btn-danger ms-btn-sm">Logout</a>
+            </th:block>
+            <th:block th:if="${session.loggedInUser == null}">
+                <a href="/login"    class="ms-btn ms-btn-outline ms-btn-sm">Login</a>
+                <a href="/register" class="ms-btn ms-btn-primary ms-btn-sm">Register</a>
+            </th:block>
         </div>
     </div>
 </nav>
@@ -35,7 +44,10 @@
         <p>Genuine medicines and healthcare products — fast, affordable, and always authentic.</p>
         <div class="ms-hero-btns">
             <a href="/medicines" class="ms-hero-btn-white">Browse Medicines</a>
-            <a href="/register"  class="ms-hero-btn-outline">Create Account</a>
+            <a th:if="${session.loggedInUser == null}"
+               href="/register" class="ms-hero-btn-outline">Create Account</a>
+            <a th:if="${session.loggedInUser != null}"
+               href="/dashboard" class="ms-hero-btn-outline">My Dashboard</a>
         </div>
     </div>
 </section>
@@ -86,7 +98,16 @@
             <div class="ms-admin-tile-label">My Cart</div>
             <div class="ms-admin-tile-sub">View items &amp; checkout</div>
         </a>
-        <a href="/login" class="ms-admin-tile tile-amber">
+        <a th:if="${session.loggedInUser != null}"
+           href="/dashboard" class="ms-admin-tile tile-amber">
+            <div class="ms-admin-tile-icon">
+                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="ms-admin-tile-label">My Dashboard</div>
+            <div class="ms-admin-tile-sub">View your profile</div>
+        </a>
+        <a th:if="${session.loggedInUser == null}"
+           href="/login" class="ms-admin-tile tile-amber">
             <div class="ms-admin-tile-icon">
                 <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>

@@ -1,5 +1,1 @@
-USR002,Nimal Silva,nimal@mail.com,pass456,CUSTOMER
-USR1778697165164,Anupa Chirantha,paachirantha20@gmail.com,1234,CUSTOMER
-USR1778730391619,Anupa Chirantha,paachirantha20@gmail.com,678,CUSTOMER
-USR1778917256761,bruo,whaaattttttt@gmail.com,8907563d,CUSTOMER
-USR1778988071069,youubn,youubnbreeee@gmail.com,you7890,CUSTOMER
+USR1779173632402|Anupa Chirantha|anupa@gmail.com|anupa,1234|20|142/2,Wilimbula |shortsightedness|broken arm|CUSTOMER
